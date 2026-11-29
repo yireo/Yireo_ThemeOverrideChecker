@@ -22,6 +22,7 @@ class ThemeProviderTest extends TestCase
     protected function tearDown(): void
     {
         @unlink($this->themeDir . '/theme.xml');
+        @unlink($this->themeDir . '/secret.txt');
         rmdir($this->themeDir);
     }
 
@@ -75,6 +76,51 @@ class ThemeProviderTest extends TestCase
         $this->expectException(NotFoundException::class);
         $this->expectExceptionMessage('Theme "frontend/Yireo/unknown" not found');
         (new ThemeProvider($themePackageList))->getTheme('Yireo/unknown');
+    }
+
+    public static function getThemeNames(): array
+    {
+        return [
+            'without area' => ['Magento/luma'],
+            'with area' => ['frontend/Magento/luma'],
+        ];
+    }
+
+    #[DataProvider('getThemeNames')]
+    public function testGetThemeAddsFrontendArea(string $themeName): void
+    {
+        $theme = new ThemePackage('frontend/Magento/luma', '/var/www/luma');
+        $themePackageList = $this->createMock(ThemePackageList::class);
+        $themePackageList->expects($this->once())->method('getTheme')
+            ->with('frontend/Magento/luma')
+            ->willReturn($theme);
+
+        $this->assertSame($theme, (new ThemeProvider($themePackageList))->getTheme($themeName));
+    }
+
+    public function testGetThemePath(): void
+    {
+        $themeProvider = new ThemeProvider($this->createStub(ThemePackageList::class));
+
+        $this->assertSame($this->themeDir, $themeProvider->getThemePath($this->getTheme()));
+    }
+
+    public function testGetParentThemeFromThemeDoesNotExpandExternalEntities(): void
+    {
+        file_put_contents($this->themeDir . '/secret.txt', 'Yireo/secret');
+        file_put_contents(
+            $this->themeDir . '/theme.xml',
+            '<?xml version="1.0"?><!DOCTYPE theme [<!ENTITY xxe SYSTEM "file://' . $this->themeDir . '/secret.txt">]>'
+            . '<theme><parent>&xxe;</parent></theme>'
+        );
+
+        $themePackageList = $this->createMock(ThemePackageList::class);
+        $themePackageList->expects($this->once())->method('getTheme')
+            ->with($this->logicalNot($this->stringContains('secret')))
+            ->willThrowException(new \UnexpectedValueException('Not found'));
+
+        $this->expectException(NotFoundException::class);
+        (new ThemeProvider($themePackageList))->getParentThemeFromTheme($this->getTheme());
     }
 
     private function getTheme(): ThemePackage
