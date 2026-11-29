@@ -3,7 +3,7 @@
     "composer_name": "yireo/magento2-theme-override-checker",
     "sequence": [],
     "phpcs_severity": "9",
-    "phpstan_level": "1",
+    "phpstan_level": "3",
     "php_versions": [
         "8.2",
         "8.3",
