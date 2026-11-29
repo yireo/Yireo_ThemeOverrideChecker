@@ -18,7 +18,9 @@ class DifferGenerator
             'collapseRanges' => true,
             'commonLineThreshold' => 6,
             'contextLines' => 0,
+            'fromFile' => '',
             'fromFileDate' => null,
+            'toFile' => '',
             'toFileDate' => null,
         ], $options);
 

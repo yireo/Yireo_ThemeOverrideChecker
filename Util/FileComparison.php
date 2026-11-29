@@ -33,7 +33,10 @@ class FileComparison
             return '';
         }
 
-        $differBuilderOptions = ['fromFile' => $originalFile->getRealPath(), 'toFile' => $newFile->getRealPath()];
+        $differBuilderOptions = [
+            'fromFile' => (string)$originalFile->getRealPath(),
+            'toFile' => (string)$newFile->getRealPath(),
+        ];
         $differ = $this->differGenerator->create($differBuilderOptions);
 
         return $differ->diff(
