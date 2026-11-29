@@ -35,7 +35,7 @@ class FileInspector
         $lines = explode("\n", $contents);
         return array_filter($lines, function($line) {
             $line = trim($line, " \n\r\t\v\x00");
-            if (empty($line)) {
+            if ($line === '') {
                 return false;
             }
 
