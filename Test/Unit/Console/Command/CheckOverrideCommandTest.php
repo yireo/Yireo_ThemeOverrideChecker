@@ -7,6 +7,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NotFoundException;
 use Magento\Framework\View\Design\Theme\ThemePackage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -217,7 +218,7 @@ class CheckOverrideCommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
     }
 
-    private function getThemeProvider(): ThemeProvider
+    private function getThemeProvider(): ThemeProvider&Stub
     {
         $themeProvider = $this->createStub(ThemeProvider::class);
         $themeProvider->method('getTheme')->willReturn(
