@@ -20,7 +20,6 @@ use Yireo\ThemeOverrideChecker\Util\ThemeProvider;
 
 class CheckOverrideCommand extends Command
 {
-    private Finder $finder;
     private ThemeFileResolver $themeFileResolver;
     private ThemeProvider $themeProvider;
     private FileComparison $fileComparison;
@@ -29,7 +28,6 @@ class CheckOverrideCommand extends Command
     private ConsoleSanitizer $consoleSanitizer;
 
     public function __construct(
-        Finder $finder,
         ThemeFileResolver $themeFileResolver,
         ThemeProvider $themeProvider,
         FileComparison $fileComparison,
@@ -39,7 +37,6 @@ class CheckOverrideCommand extends Command
         ?string $name = null
     ) {
         parent::__construct($name);
-        $this->finder = $finder;
         $this->themeFileResolver = $themeFileResolver;
         $this->themeProvider = $themeProvider;
         $this->fileComparison = $fileComparison;
@@ -105,9 +102,7 @@ class CheckOverrideCommand extends Command
             $parentTheme = $this->themeProvider->getParentThemeFromTheme($theme);
             $output->writeln('Theme parent found: '.$this->consoleSanitizer->clean($parentTheme->getPath()));
         } catch (NotFoundException $e) {
-            $output->writeln('<error>No theme parent found</error>');
-
-            return Command::FAILURE;
+            $output->writeln('No theme parent found');
         }
 
         $table = new Table($output);
@@ -117,7 +112,7 @@ class CheckOverrideCommand extends Command
             'Advice',
         ]);
 
-        $themeFiles = $this->finder->in($themePath)->files();
+        $themeFiles = Finder::create()->in($themePath)->files();
 
         if (!empty($extension)) {
             $themeFiles->name('*.' . $extension);

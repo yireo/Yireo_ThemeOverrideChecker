@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use Yireo\ThemeOverrideChecker\Console\Command\CheckOverrideCommand;
 use Yireo\ThemeOverrideChecker\Exception\ThemeFileResolveException;
@@ -104,7 +103,7 @@ class CheckOverrideCommandTest extends TestCase
         $this->assertStringContainsString('No theme path found for theme "Yireo/child"', $commandTester->getDisplay());
     }
 
-    public function testFailsWithoutParentTheme(): void
+    public function testChecksThemeWithoutParentTheme(): void
     {
         $themeProvider = $this->getThemeProvider();
         $themeProvider->method('getThemePath')->willReturn($this->baseDir . '/theme');
@@ -114,9 +113,22 @@ class CheckOverrideCommandTest extends TestCase
         $commandTester->execute(['theme' => 'Yireo/child']);
 
         $display = $commandTester->getDisplay();
-        $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
         $this->assertStringContainsString('Theme path found: ' . $this->baseDir . '/theme', $display);
         $this->assertStringContainsString('No theme parent found', $display);
+        $this->assertStringContainsString('templates/file.phtml', $display);
+        $this->assertStringContainsString('web/css/styles.less', $display);
+    }
+
+    public function testRunsTwiceWithoutKeepingPreviousFilters(): void
+    {
+        $commandTester = new CommandTester($this->getCommand());
+        $commandTester->execute(['theme' => 'Yireo/child', '--extension' => 'less']);
+        $commandTester->execute(['theme' => 'Yireo/child', '--extension' => 'phtml']);
+
+        $display = $commandTester->getDisplay();
+        $this->assertStringContainsString('templates/file.phtml', $display);
+        $this->assertStringNotContainsString('styles.less', $display);
     }
 
     public function testSkipsSymlinks(): void
@@ -243,7 +255,6 @@ class CheckOverrideCommandTest extends TestCase
         }
 
         return new CheckOverrideCommand(
-            new Finder(),
             $themeFileResolver,
             $themeProvider,
             $fileComparison ?? $this->createStub(FileComparison::class),
