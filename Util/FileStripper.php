@@ -44,8 +44,8 @@ class FileStripper
      */
     private function setStripJsComments(string $text): string
     {
-        $text = preg_replace('#^//(.*)\n#', '', $text) ?? $text;
-        $text = preg_replace('#/\*(.*)\*/#msi', '', $text) ?? $text;
+        $text = preg_replace('#^[ \t]*//.*(\n|$)#m', '', $text) ?? $text;
+        $text = preg_replace('#/\*.*?\*/#s', '', $text) ?? $text;
         return $text;
     }
 
@@ -55,8 +55,8 @@ class FileStripper
      */
     private function setStripCssComments(string $text): string
     {
-        $text = preg_replace('#^//(.*)\n#', '', $text) ?? $text;
-        $text = preg_replace('#/\*(.*)\*/#msi', '', $text) ?? $text;
+        $text = preg_replace('#^[ \t]*//.*(\n|$)#m', '', $text) ?? $text;
+        $text = preg_replace('#/\*.*?\*/#s', '', $text) ?? $text;
         return $text;
     }
 }
