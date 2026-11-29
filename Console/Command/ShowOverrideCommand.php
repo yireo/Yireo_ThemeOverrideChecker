@@ -158,7 +158,7 @@ class ShowOverrideCommand extends Command
             $parentTheme ? $this->consoleSanitizer->clean($parentTheme->getPath()) : 'n/a'
         ]);
 
-        $this->appState->setAreaCode('frontend');
+        $this->setAreaCode();
         try {
             $parentFile = $this->themeFileResolver->resolveOriginalFile($file, $theme);
         } catch (ThemeFileResolveException $e) {
@@ -216,5 +216,14 @@ class ShowOverrideCommand extends Command
         }
 
         return $this->pathGuard->isInside($themePath . '/' . $fileName, $themePath);
+    }
+
+    private function setAreaCode(): void
+    {
+        try {
+            $this->appState->getAreaCode();
+        } catch (LocalizedException $e) {
+            $this->appState->setAreaCode('frontend');
+        }
     }
 }

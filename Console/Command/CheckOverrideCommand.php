@@ -83,7 +83,7 @@ class CheckOverrideCommand extends Command
             return Command::FAILURE;
         }
 
-        $this->appState->setAreaCode('frontend');
+        $this->setAreaCode();
         try {
             $theme = $this->themeProvider->getTheme($themeName);
         } catch (NotFoundException $e) {
@@ -163,5 +163,14 @@ class CheckOverrideCommand extends Command
         $table->render();
 
         return Command::SUCCESS;
+    }
+
+    private function setAreaCode(): void
+    {
+        try {
+            $this->appState->getAreaCode();
+        } catch (LocalizedException $e) {
+            $this->appState->setAreaCode('frontend');
+        }
     }
 }

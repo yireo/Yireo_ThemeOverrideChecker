@@ -105,7 +105,7 @@ class DiffOverrideCommand extends Command
         /** @var SplFileInfo $file */
         $file = $this->splFileInfoBuilder->create($themePath . '/' .$fileName, $themePath);
 
-        $this->appState->setAreaCode('frontend');
+        $this->setAreaCode();
         try {
             $parentFile = $this->themeFileResolver->resolveOriginalFile($file, $theme);
         } catch (ThemeFileResolveException $e) {
@@ -151,5 +151,14 @@ class DiffOverrideCommand extends Command
         }
 
         return $this->pathGuard->isInside($themePath . '/' . $fileName, $themePath);
+    }
+
+    private function setAreaCode(): void
+    {
+        try {
+            $this->appState->getAreaCode();
+        } catch (LocalizedException $e) {
+            $this->appState->setAreaCode('frontend');
+        }
     }
 }
