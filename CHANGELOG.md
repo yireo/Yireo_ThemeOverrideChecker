@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 08 December 2026
+### Fixed
+- Running a check more than once in the same process reused the directories and name filters from earlier runs
+- Themes without a parent theme (like Hyva/default-csp) could not be checked; they are now compared against module and lib files
+- Commands failed when an area code was already set in the process
+- Creating a differ without options, or for a file without a real path, threw a ConfigurationException
+- The file inspector did not count lines that only contain `0`
+- Comment stripping removed code between two block comments and only stripped line comments on the first line of a file
+
 ## [0.1.0] - 25 November 2026
 ### Added
 - Support for Symfony 7 and sebastian/diff 6 and 7
